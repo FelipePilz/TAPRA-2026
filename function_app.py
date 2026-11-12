@@ -137,6 +137,8 @@ def extract_table(table_name: str, entity_name: str = None) -> None:
             indent=4
         )
 
+        payload = json_data.encode("utf-8")
+
         # -------------------------------------------------
         # CONEXÃO COM DATA LAKE
         # -------------------------------------------------
@@ -182,14 +184,12 @@ def extract_table(table_name: str, entity_name: str = None) -> None:
         file_client.create_file()
 
         file_client.append_data(
-            data=json_data.encode("utf-8"),
+            data=payload,
             offset=0,
-            length=len(json_data.encode("utf-8"))
+            length=len(payload)
         )
 
-        file_client.flush_data(
-            len(json_data.encode("utf-8"))
-        )
+        file_client.flush_data(len(payload))
 
         logging.info(
             f"Extração concluída com sucesso: {file_path}"
@@ -211,6 +211,13 @@ def extract_table(table_name: str, entity_name: str = None) -> None:
 
         if service_client:
             service_client.close()
+
+
+# =====================================================
+# CONFIGURAÇÃO DOS TIMER TRIGGERS
+# =====================================================
+
+# Todas as extrações executam diariamente à meia-noite UTC.
 
 
 # =====================================================
